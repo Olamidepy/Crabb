@@ -5,11 +5,11 @@ export const CONFIG = {
   // Public site URL, used in share links
   siteUrl: 'https://crabb.xyz',
   // Chain shown on the page and in the wallet step
-  chain: 'Elysium',
+  chain: 'Robinhood Chain',
   // Where the token launches
   launchpad: 'Programmable',
   // Total free crab mints
-  freeMints: 200,
+  freeMints: 300,
   // Post to repost/reply to (paste the real pinned post URL)
   pinnedPostUrl: 'https://x.com/crabbgame',
 };

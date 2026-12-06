@@ -64,11 +64,75 @@ async function join(request, env) {
   return json({ position: res.id, total, ref: code, invites: 0 });
 }
 
+// ---- Admin ----------------------------------------------------------------
+// The password lives in a Cloudflare secret, never in the code:
+//   npx wrangler secret put ADMIN_PASSWORD
+// The admin page sends it as "Authorization: Bearer <password>".
+
+async function sha256(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return new Uint8Array(buf);
+}
+
+// Compares hashes so the check takes the same time whatever the guess.
+async function isAdmin(request, env) {
+  const secret = env.ADMIN_PASSWORD;
+  if (!secret || secret.length < 8) return false;
+  const header = request.headers.get('authorization') || '';
+  const given = header.startsWith('Bearer ') ? header.slice(7) : '';
+  const [a, b] = await Promise.all([sha256(given), sha256(secret)]);
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+
+async function adminEntries(env) {
+  const { results } = await env.DB.prepare(
+    `SELECT e.id, e.handle, e.wallet, e.clan, e.tasks, e.ref_code, e.referred_by,
+            r.handle AS referred_by_handle, e.invites, e.verified, e.created_at
+       FROM entries e LEFT JOIN entries r ON r.ref_code = e.referred_by
+      ORDER BY e.id`,
+  ).all();
+  return json({ entries: results });
+}
+
+async function adminVerify(request, env) {
+  let body;
+  try { body = await request.json(); } catch { return json({ error: 'Bad request' }, 400); }
+  const ids = (Array.isArray(body.ids) ? body.ids : [body.id]).map(Number).filter((n) => Number.isInteger(n) && n > 0).slice(0, 500);
+  if (!ids.length) return json({ error: 'No entries given' }, 400);
+  const v = body.verified ? 1 : 0;
+  await env.DB.batch(ids.map((id) => env.DB.prepare('UPDATE entries SET verified = ?1 WHERE id = ?2').bind(v, id)));
+  return json({ ok: true, updated: ids.length, verified: v });
+}
+
+async function adminDelete(request, env) {
+  let body;
+  try { body = await request.json(); } catch { return json({ error: 'Bad request' }, 400); }
+  const id = Number(body.id);
+  if (!Number.isInteger(id) || id < 1) return json({ error: 'No entry given' }, 400);
+  await env.DB.prepare('DELETE FROM entries WHERE id = ?1').bind(id).run();
+  return json({ ok: true });
+}
+
+async function admin(request, env, path) {
+  if (!(await isAdmin(request, env))) {
+    await new Promise((r) => setTimeout(r, 800)); // slow down guessing
+    return json({ error: env.ADMIN_PASSWORD ? 'Wrong password.' : 'Admin password is not set on the server yet.' }, 401);
+  }
+  if (path === '/api/admin/login' && request.method === 'POST') return json({ ok: true });
+  if (path === '/api/admin/entries' && request.method === 'GET') return adminEntries(env);
+  if (path === '/api/admin/verify' && request.method === 'POST') return adminVerify(request, env);
+  if (path === '/api/admin/delete' && request.method === 'POST') return adminDelete(request, env);
+  return json({ error: 'Not found' }, 404);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/api/')) {
       try {
+        if (url.pathname.startsWith('/api/admin/')) return await admin(request, env, url.pathname);
         if (url.pathname === '/api/stats' && request.method === 'GET') return await stats(env);
         if (url.pathname === '/api/join' && request.method === 'POST') return await join(request, env);
         return json({ error: 'Not found' }, 404);

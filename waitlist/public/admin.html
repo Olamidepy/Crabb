@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Crabb · Nest admin</title>
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Poppins:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#1b1030;--panel:#251740;--panel2:#2e1d4e;--line:rgba(255,210,180,.16);--ink:#fff4ea;--dim:rgba(255,236,220,.66);--orange:#ff5a2e;--gold:#ffc23d;--toxic:#92ff5f;--red:#ff5a6a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Poppins,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+h1{font:900 22px/1 Unbounded,system-ui;letter-spacing:.04em;margin:0}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 14px;cursor:pointer;min-height:40px}
+.btn:hover{border-color:rgba(255,210,180,.4)}
+.btn--main{background:var(--orange);border-color:var(--orange);color:#1b1030;font-weight:600}
+.btn--sm{min-height:32px;padding:4px 10px;font-size:13px}
+input,select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:40px;font-size:16px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+#login form{width:min(380px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px;display:grid;gap:14px}
+#login p{margin:0;color:var(--dim)}
+.err{color:var(--red);min-height:1.5em;font-size:14px}
+/* app */
+#app{display:none;padding:22px max(4vw,16px) 60px;max-width:1400px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:20px}
+header .row{display:flex;gap:8px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font:700 26px/1.1 Unbounded,system-ui}
+.stat span{color:var(--dim);font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.bar input{flex:1 1 240px}
+.sel{color:var(--dim);font-size:13px;margin-left:auto}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:var(--panel2);font-weight:600;cursor:pointer;user-select:none}
+th[data-k=""]{cursor:default}
+tr:last-child td{border-bottom:0}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+a{color:var(--gold)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.pill{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--dim)}
+.pill--ok{color:#1b1030;background:var(--toxic);border-color:var(--toxic);font-weight:600}
+.empty{padding:40px;text-align:center;color:var(--dim)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.del{color:var(--red);background:none;border:0;cursor:pointer;padding:4px 6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <form id="loginForm" autocomplete="on">
+    <h1>CRABB · NEST</h1>
+    <p>Admin access. Enter the password you set on the server.</p>
+    <input type="text" name="username" value="admin" autocomplete="username" hidden>
+    <input type="password" id="pw" placeholder="Password" autocomplete="current-password" required>
+    <button class="btn btn--main" type="submit">Open the nest</button>
+    <div class="err" id="loginErr" role="alert"></div>
+  </form>
+</section>
+
+<section id="app">
+  <header>
+    <h1>CRABB · NEST</h1>
+    <div class="row">
+      <button class="btn" id="refresh">Refresh</button>
+      <button class="btn" id="csv">Export CSV</button>
+      <button class="btn" id="wallets">Copy wallets</button>
+      <button class="btn" id="logout">Log out</button>
+    </div>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="bar">
+    <input id="q" type="search" placeholder="Search handle, wallet or invite code">
+    <select id="fClan" aria-label="Clan"><option value="">All clans</option></select>
+    <select id="fVer" aria-label="Verified">
+      <option value="">All entries</option><option value="1">Verified</option><option value="0">Not verified</option>
+    </select>
+    <button class="btn" id="bulkOn">Verify selected</button>
+    <button class="btn" id="bulkOff">Unverify selected</button>
+    <span class="sel" id="selCount"></span>
+  </div>
+
+  <div class="wrap">
+    <table>
+      <thead><tr>
+        <th data-k=""><input type="checkbox" id="all" aria-label="Select all shown"></th>
+        <th data-k="id">#</th>
+        <th data-k="handle">X handle</th>
+        <th data-k="wallet">Wallet</th>
+        <th data-k="clan">Clan</th>
+        <th data-k="invites">Invites</th>
+        <th data-k="referred_by_handle">Invited by</th>
+        <th data-k="ref_code">Invite code</th>
+        <th data-k="verified">Verified</th>
+        <th data-k="created_at">Joined (UTC)</th>
+        <th data-k=""></th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const KEY = 'crabb_admin_pw';
+const CLAN_COLORS = { rust:'#FF5A2E', toxic:'#6EE05A', frost:'#9ADCFF', violet:'#A86BFF', ember:'#FF6A1A', gold:'#FFC23D', ghost:'#F2EEE8' };
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+let pw = '';
+try { pw = sessionStorage.getItem(KEY) || ''; } catch {}
+let entries = [], sortK = 'id', sortDir = 1;
+const picked = new Set();
+
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2200); }
+
+async function api(path, body) {
+  const res = await fetch(path, {
+    method: body ? 'POST' : (path.endsWith('/login') ? 'POST' : 'GET'),
+    headers: { 'content-type': 'application/json', authorization: 'Bearer ' + pw },
+    body: body ? JSON.stringify(body) : (path.endsWith('/login') ? '{}' : undefined),
+    cache: 'no-store',
+  });
+  let data = {};
+  try { data = await res.json(); } catch { throw new Error('The server did not answer. Is the Worker deployed?'); }
+  if (res.status === 401) { logout(data.error || 'Wrong password.'); throw new Error(data.error); }
+  if (!res.ok) throw new Error(data.error || 'Something went wrong');
+  return data;
+}
+
+function logout(msg) {
+  pw = ''; try { sessionStorage.removeItem(KEY); } catch {}
+  $('#app').style.display = 'none'; $('#login').style.display = 'grid';
+  $('#loginErr').textContent = msg || ''; $('#pw').value = ''; $('#pw').focus();
+}
+
+$('#loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  pw = $('#pw').value; $('#loginErr').textContent = 'Checking…';
+  try {
+    await api('/api/admin/login');
+    try { sessionStorage.setItem(KEY, pw); } catch {}
+    $('#loginErr').textContent = '';
+    open();
+  } catch (err) { if (pw) $('#loginErr').textContent = err.message; }
+});
+
+async function open() {
+  $('#login').style.display = 'none'; $('#app').style.display = 'block';
+  await load();
+}
+
+async function load() {
+  try {
+    const d = await api('/api/admin/entries');
+    entries = d.entries || [];
+    const clans = [...new Set(entries.map((e) => e.clan))].sort();
+    const cur = $('#fClan').value;
+    $('#fClan').innerHTML = '<option value="">All clans</option>' + clans.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    $('#fClan').value = clans.includes(cur) ? cur : '';
+    render();
+  } catch (err) { if (pw) toast(err.message); }
+}
+
+function shown() {
+  const q = $('#q').value.trim().toLowerCase(), c = $('#fClan').value, v = $('#fVer').value;
+  return entries.filter((e) =>
+    (!q || [e.handle, e.wallet, e.ref_code, e.referred_by_handle].some((x) => String(x || '').toLowerCase().includes(q))) &&
+    (!c || e.clan === c) && (v === '' || String(e.verified) === v),
+  ).sort((a, b) => {
+    const x = a[sortK] ?? '', y = b[sortK] ?? '';
+    return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) * sortDir;
+  });
+}
+
+function render() {
+  const today = new Date().toISOString().slice(0, 10);
+  const ver = entries.filter((e) => e.verified).length;
+  const invited = entries.filter((e) => e.referred_by).length;
+  const top = [...entries].sort((a, b) => b.invites - a.invites)[0];
+  $('#stats').innerHTML = [
+    [entries.length, 'Total crabs'], [ver, 'Verified'], [entries.length - ver, 'To check'],
+    [entries.filter((e) => String(e.created_at).startsWith(today)).length, 'Joined today (UTC)'],
+    [invited, 'Came by invite'], [top && top.invites ? '@' + top.handle : '—', top && top.invites ? `Top inviter · ${top.invites}` : 'Top inviter'],
+  ].map(([b, s]) => `<div class="stat"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+
+  const list = shown();
+  $('#rows').innerHTML = list.length ? list.map((e) => `
+    <tr>
+      <td><input type="checkbox" data-pick="${e.id}" ${picked.has(e.id) ? 'checked' : ''} aria-label="Select @${esc(e.handle)}"></td>
+      <td class="num">${e.id}</td>
+      <td><a href="https://x.com/${encodeURIComponent(e.handle)}" target="_blank" rel="noopener">@${esc(e.handle)}</a></td>
+      <td class="mono"><button class="btn btn--sm mono" data-copy="${esc(e.wallet)}" title="Copy">${esc(e.wallet.slice(0, 6) + '…' + e.wallet.slice(-4))}</button></td>
+      <td><span class="dot" style="background:${CLAN_COLORS[e.clan] || '#999'}"></span>${esc(e.clan)}</td>
+      <td class="num">${e.invites}</td>
+      <td>${e.referred_by_handle ? '@' + esc(e.referred_by_handle) : ''}</td>
+      <td class="mono">${esc(e.ref_code)}</td>
+      <td><button class="btn btn--sm" data-ver="${e.id}" data-to="${e.verified ? 0 : 1}"><span class="pill ${e.verified ? 'pill--ok' : ''}">${e.verified ? 'Verified' : 'Not yet'}</span></button></td>
+      <td class="mono">${esc(e.created_at)}</td>
+      <td><button class="del" data-del="${e.id}" data-h="${esc(e.handle)}" aria-label="Remove @${esc(e.handle)}">Remove</button></td>
+    </tr>`).join('') : `<tr><td colspan="11" class="empty">${entries.length ? 'No entries match.' : 'No one in the nest yet.'}</td></tr>`;
+  $('#selCount').textContent = picked.size ? `${picked.size} selected` : `${list.length} shown`;
+  $('#all').checked = list.length > 0 && list.every((e) => picked.has(e.id));
+}
+
+$('#rows').addEventListener('click', async (e) => {
+  const b = e.target.closest('button,input[data-pick]');
+  if (!b) return;
+  if (b.dataset.pick) { const id = +b.dataset.pick; b.checked ? picked.add(id) : picked.delete(id); render(); return; }
+  if (b.dataset.copy) { try { await navigator.clipboard.writeText(b.dataset.copy); toast('Wallet copied'); } catch { toast(b.dataset.copy); } return; }
+  if (b.dataset.ver) { await verify([+b.dataset.ver], +b.dataset.to); return; }
+  if (b.dataset.del) {
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Sure?'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Remove'; }, 3000); return; }
+    try { await api('/api/admin/delete', { id: +b.dataset.del }); toast('@' + b.dataset.h + ' removed'); picked.delete(+b.dataset.del); load(); } catch (err) { toast(err.message); }
+  }
+});
+
+async function verify(ids, to) {
+  try {
+    await api('/api/admin/verify', { ids, verified: !!to });
+    for (const e of entries) if (ids.includes(e.id)) e.verified = to;
+    render(); toast(`${ids.length} ${to ? 'verified' : 'unverified'}`);
+  } catch (err) { toast(err.message); }
+}
+$('#bulkOn').addEventListener('click', () => picked.size ? verify([...picked], 1) : toast('Select some entries first'));
+$('#bulkOff').addEventListener('click', () => picked.size ? verify([...picked], 0) : toast('Select some entries first'));
+$('#all').addEventListener('change', (e) => { for (const x of shown()) e.target.checked ? picked.add(x.id) : picked.delete(x.id); render(); });
+
+document.querySelector('thead').addEventListener('click', (e) => {
+  const th = e.target.closest('th'); if (!th || !th.dataset.k) return;
+  sortDir = sortK === th.dataset.k ? -sortDir : 1; sortK = th.dataset.k; render();
+});
+['#q', '#fClan', '#fVer'].forEach((s) => $(s).addEventListener('input', render));
+$('#refresh').addEventListener('click', () => { load(); toast('Refreshed'); });
+$('#logout').addEventListener('click', () => logout());
+
+$('#csv').addEventListener('click', () => {
+  const cols = ['id', 'handle', 'wallet', 'clan', 'invites', 'referred_by_handle', 'ref_code', 'verified', 'tasks', 'created_at'];
+  const cell = (v) => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const csv = [cols.join(','), ...shown().map((e) => cols.map((c) => cell(e[c])).join(','))].join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = `crabb-nest-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+$('#wallets').addEventListener('click', async () => {
+  const w = shown().map((e) => e.wallet).join('\n');
+  try { await navigator.clipboard.writeText(w); toast(`${shown().length} wallets copied`); } catch { toast('Copy blocked by the browser'); }
+});
+
+if (pw) api('/api/admin/login').then(open).catch(() => {}); else $('#pw').focus();
+}
+</script>
+</body>
+</html>

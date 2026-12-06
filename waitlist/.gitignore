@@ -31,3 +31,6 @@ pnpm-debug.log*
 *.njsproj
 *.sln
 *.sw?
+
+# Local secrets for wrangler dev
+.dev.vars
