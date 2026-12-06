@@ -3,7 +3,7 @@ export const CONFIG = {
   // Your X handle without the @ (placeholder until the account exists)
   xHandle: 'crabbgame',
   // Public site URL, used in share links
-  siteUrl: 'https://crabb.xyz',
+  siteUrl: 'https://playcraab.xyz',
   // Chain shown on the page and in the wallet step
   chain: 'Robinhood Chain',
   // Where the token launches
