@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Crabb · Hunt. Dodge. Survive.</title>
+  <meta name="description" content="Crabb is a 3D GameFi crab game on Elysium. Join the nest. The first 200 crabs mint free.">
+  <meta name="theme-color" content="#1B1030">
+  <meta property="og:title" content="Crabb">
+  <meta property="og:description" content="Hunt. Dodge. Survive. Join the nest, the first 200 crabs mint free.">
+  <meta property="og:image" content="/brand/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body class="gating">
+  <canvas id="world" aria-hidden="true"></canvas>
+
+  <!-- Gate: one tap starts the intro with sound, just like the game -->
+  <div class="gate" id="gate">
+    <div class="gate__inner">
+      <button class="btn btn--primary btn--big" id="enter" type="button"><span>Enter Crabb</span></button>
+      <p class="gate__note">Sound on. Headphones recommended.</p>
+    </div>
+  </div>
+
+  <!-- Intro text cards -->
+  <div class="intro" id="intro" hidden>
+    <p class="intro__line" id="line1">Welcome to Crabb.</p>
+    <p class="intro__line" id="line2">Floating wastelands, hungry crabs and bad surprises.</p>
+    <button class="skip" id="skip" type="button">Skip intro</button>
+  </div>
+
+  <!-- Nav -->
+  <header class="nav" id="nav">
+    <a class="nav__logo" href="#top" aria-label="Crabb home">CRABB</a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="#crabs">Crabs</a>
+      <a href="#islands">Islands</a>
+      <a href="#plan">Plan</a>
+    </nav>
+    <div class="settings">
+      <button class="icon-btn" id="settingsBtn" type="button" aria-expanded="false" aria-controls="settingsPanel" aria-label="Sound settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+      </button>
+      <div class="settings__panel" id="settingsPanel" role="group" aria-label="Sound settings" hidden>
+        <span class="settings__title">Sound</span>
+        <div class="settings__row">
+          <span id="soundLabel">Music and effects</span>
+          <button class="switch" id="soundSwitch" type="button" role="switch" aria-checked="true" aria-labelledby="soundLabel"><i></i></button>
+        </div>
+        <div class="settings__row settings__row--col">
+          <label for="volume">Volume</label>
+          <input id="volume" type="range" min="0" max="100" step="5" value="70">
+        </div>
+      </div>
+    </div>
+    <a class="btn btn--primary btn--sm" href="#join"><span>Join the nest</span></a>
+  </header>
+
+  <main>
+    <!-- Hero: transparent, the islands show through -->
+    <section class="hero" id="top" data-shot="hero">
+      <div class="hero__copy">
+        <div class="hero__tags">
+          <span class="tag tag--aqua">Waitlist live</span>
+          <span class="label" id="heroChain">Season 0 · Elysium</span>
+        </div>
+        <h1 class="wordmark" id="wordmark" aria-label="Crabb"><span>C</span><span>R</span><span>A</span><span>B</span><span>B</span></h1>
+        <p class="hero__tagline">Hunt. Dodge. Survive.</p>
+        <p class="hero__lede">A 3D GameFi crab game. Hunt prey across five floating islands while vultures, toxic tides, ice and lava try to end your run. Join the nest now. The first <strong id="heroMints">500 crabs mint free</strong>.</p>
+        <div class="hero__ctas">
+          <a class="btn btn--primary btn--lg" href="#join"><span>Claim your crab</span></a>
+          <a class="btn btn--ghost" href="#crabs"><span>Meet the crabs</span></a>
+        </div>
+        <p class="hero__count" id="heroCount" hidden></p>
+      </div>
+      <a class="hero__scroll label" href="#join" aria-label="Scroll to join">Scroll</a>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker__track" id="ticker"></div>
+    </div>
+
+    <!-- Join -->
+    <section class="join" id="join" data-shot="join">
+      <div class="panel join__panel reveal">
+        <div class="join__main">
+          <div class="section-head">
+            <span class="tag tag--rust">The nest</span>
+            <h2 class="display">Claim your crab</h2>
+            <p class="muted">Three steps, about a minute. We use your public X username and picture and your wallet's public address. We never ask for a seed phrase or a signature.</p>
+          </div>
+
+          <ol class="steps">
+            <li class="step" id="step1">
+              <div class="step__head"><span class="step__num">1</span><h3>Your X username</h3><span class="step__state" data-state></span></div>
+              <div class="handle-row">
+                <span class="avatar" id="avatar" hidden><img id="avatarImg" alt=""></span>
+                <div class="field">
+                  <label for="handle">Username</label>
+                  <div class="input input--at"><span>@</span><input id="handle" name="handle" autocomplete="off" spellcheck="false" maxlength="15" placeholder="yourhandle"></div>
+                  <small class="hint" id="handleHint">Letters, numbers and underscores. Your X picture pops up when we find you.</small>
+                </div>
+              </div>
+            </li>
+
+            <li class="step" id="step2">
+              <div class="step__head"><span class="step__num">2</span><h3>Shell up</h3><span class="tasks-count"><b id="taskCount">0</b>/4</span></div>
+              <div class="tasks" id="tasks"></div>
+              <small class="hint">Every task is checked on X before results. Entries that skip tasks don't qualify for free mints.</small>
+            </li>
+
+            <li class="step" id="step3">
+              <div class="step__head"><span class="step__num">3</span><h3 id="walletTitle">Elysium wallet</h3><span class="step__state" data-state></span></div>
+              <div class="field">
+                <label for="wallet">Public address</label>
+                <div class="input"><input id="wallet" name="wallet" autocomplete="off" spellcheck="false" placeholder="0x…"></div>
+                <small class="hint" id="walletHint">Paste the address that starts with 0x. No signature needed.</small>
+              </div>
+            </li>
+          </ol>
+
+          <div class="claim">
+            <button class="btn btn--primary btn--lg" id="claimBtn" type="button" disabled><span>Claim my crab</span></button>
+            <p class="hint" id="claimHint" role="status">Finish all three steps to unlock.</p>
+          </div>
+        </div>
+
+        <aside class="join__side" aria-label="Your crab card">
+          <div class="card-frame">
+            <div class="card-frame__head"><span class="label">Your crab card</span><span class="pill" id="cardStatus">Preview</span></div>
+            <canvas id="card" width="1200" height="1500" aria-label="Crab card preview"></canvas>
+            <div class="clan-pick" role="group" aria-label="Pick your clan">
+              <span class="label">Your clan</span>
+              <div class="clan-pick__chips" id="clanChips"></div>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn--primary btn--sm" id="shareBtn" href="#" target="_blank" rel="noopener"><span>Share on X</span></a>
+              <button class="btn btn--ghost btn--sm" id="copyBtn" type="button"><span>Copy image</span></button>
+              <button class="btn btn--ghost btn--sm" id="saveBtn" type="button"><span>Save</span></button>
+            </div>
+            <div class="me" id="me" hidden>
+              <div><span>POS.</span><b id="mePos">—</b></div>
+              <div><span>XP</span><b id="meXp">0</b></div>
+              <div><span>INVITES</span><b id="meInv">0</b></div>
+            </div>
+            <div class="ref" id="refBox" hidden>
+              <label for="refLink">Your invite link</label>
+              <div class="ref__row"><input id="refLink" readonly><button class="btn btn--primary btn--sm" id="refCopy" type="button"><span>Copy</span></button></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Crabs -->
+    <section class="sheet" id="crabs" data-shot="crabs">
+      <div class="wrap">
+        <div class="section-head section-head--row reveal">
+          <h2 class="display">Pick your <span class="hl">crab</span></h2>
+          <p class="muted">Every crab is a collectible with its own shell, clan and number. In the game, your crab is the one you play. Looks only, never extra power.</p>
+        </div>
+        <div class="crabs" id="crabGrid"></div>
+      </div>
+    </section>
+
+    <!-- Clans -->
+    <section class="sheet sheet--clear" id="clans" data-shot="crabs">
+      <div class="wrap">
+        <div class="section-head section-head--row reveal">
+          <h2 class="display">Seven <span class="hl">clans</span></h2>
+          <p class="muted">Every crab belongs to a clan, and its shell wears the clan's colours. Tap a clan to put it on the crab out on the rock.</p>
+        </div>
+        <div class="clans" id="clanGrid"></div>
+      </div>
+    </section>
+
+    <!-- Islands: the camera flies to each one -->
+    <section class="islands" id="islands">
+      <div class="islands__intro wrap reveal">
+        <h2 class="display">Five <span class="hl">islands</span></h2>
+        <p class="muted">Each island is harder than the last. Hit the goal to earn stars and open the next one.</p>
+      </div>
+      <div id="islandList"></div>
+    </section>
+
+    <!-- Window -->
+    <section class="window" data-shot="hero" aria-label="The wasteland">
+      <div class="window__text" aria-hidden="true">
+        <span>Hunt</span>
+        <span class="outline">Dodge</span>
+        <span>Survive</span>
+      </div>
+    </section>
+
+    <!-- Plan -->
+    <section class="sheet" id="plan" data-shot="plan">
+      <div class="wrap">
+        <div class="section-head section-head--row reveal">
+          <h2 class="display">The <span class="hl">plan</span></h2>
+          <p class="muted">Three moves to the first hunt. You are on move one.</p>
+        </div>
+        <div class="laps">
+          <article class="lap lap--now reveal">
+            <div class="lap__top"><span class="lap__n">01</span><span class="tag tag--aqua">Now</span></div>
+            <h3>The nest</h3>
+            <p>Join the waitlist, finish the tasks and share your crab card. XP and invites count toward the free mints.</p>
+          </article>
+          <article class="lap reveal">
+            <div class="lap__top"><span class="lap__n">02</span><span class="tag tag--outline">Next</span></div>
+            <h3 id="planToken">Token on Elysium</h3>
+            <p id="planTokenText">The token launches on Elysium. The nest hears the time first, then the game opens.</p>
+          </article>
+          <article class="lap reveal">
+            <div class="lap__top"><span class="lap__n">03</span><span class="tag tag--outline">Later</span></div>
+            <h3>Crab mint</h3>
+            <p id="planMint">The crab collection mints on Elysium. 200 go free to the nest, then holder and public phases.</p>
+          </article>
+        </div>
+
+        <div class="mints reveal">
+          <div class="mints__copy">
+            <span class="label">Draft split · may change</span>
+            <h3 class="display display--md"><span data-count="200" id="mintTotal">200</span> free crabs</h3>
+            <p class="muted">Only entries that finish all four tasks qualify. Every task is checked on X before results.</p>
+          </div>
+          <div class="mints__grid">
+            <div class="mint"><b data-count="80">80</b><span>Top XP in the nest</span></div>
+            <div class="mint"><b data-count="40">40</b><span>Top inviters</span></div>
+            <div class="mint"><b data-count="20">20</b><span>Best posts about us on X</span></div>
+            <div class="mint"><b data-count="60">60</b><span>Random draw</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="final" data-shot="final">
+      <div class="final__panel reveal">
+        <h2 class="display display--xl">Get your <span class="hl">crab</span></h2>
+        <p>The nest closes before the token launch.</p>
+        <a class="btn btn--primary btn--lg" href="#join"><span>Join the nest</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span class="footer__logo">CRABB</span>
+    <nav aria-label="Footer">
+      <a id="xLink" href="https://x.com/crabbgame" target="_blank" rel="noopener">X</a>
+      <a href="#top">Terms</a>
+      <a href="#top">Privacy</a>
+    </nav>
+    <p>Crabs are game collectibles, not an investment. Nothing here is financial advice.</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

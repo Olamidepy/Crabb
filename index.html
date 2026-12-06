@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Crabb</title>
+    <meta name="description" content="Crabb: hunt prey and survive the dangers of a floating wasteland." />
+    <meta name="theme-color" content="#1b1030" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="gl" aria-label="Crabb 3D world"></canvas>
+
+    <div id="ui">
+      <!-- Gate: one tap unlocks sound so the intro plays in sync -->
+      <section id="gate" class="layer">
+        <div class="gate">
+          <button class="btn btn-primary btn-big" id="enter">Enter Crabb</button>
+          <p class="gate-note">Sound on. Headphones recommended.</p>
+        </div>
+      </section>
+
+      <!-- Intro -->
+      <section id="intro" class="layer" hidden>
+        <p class="intro-line" id="line1"></p>
+        <p class="intro-line" id="line2"></p>
+      </section>
+
+      <!-- Title -->
+      <section id="title" class="layer" hidden>
+        <h1 class="wordmark" id="wordmark" aria-label="Crabb"></h1>
+        <p class="tagline" id="tagline"></p>
+        <button class="btn btn-primary" id="start">Let's go</button>
+      </section>
+
+      <!-- Island select -->
+      <section id="select" class="layer" hidden>
+        <p class="eyebrow" id="level-num">Choose your island</p>
+        <div class="level-card">
+          <button class="round" id="prev" aria-label="Previous island">‹</button>
+          <div class="level-text">
+            <h2 id="level-name"></h2>
+            <p id="level-tag"></p>
+            <p class="level-meta" id="level-meta"></p>
+            <div class="dots" id="dots"></div>
+            <button class="btn btn-primary" id="play">Play</button>
+          </div>
+          <button class="round" id="next" aria-label="Next island">›</button>
+        </div>
+      </section>
+
+      <!-- In-game HUD -->
+      <section id="hud" class="layer" hidden>
+        <div class="hud-top">
+          <div class="hud-left">
+            <button class="round small" id="quit" aria-label="Back to islands">‹</button>
+            <div>
+              <span class="hud-label" id="hud-level"></span>
+              <div class="shells" id="shells" aria-label="Shells left"></div>
+            </div>
+          </div>
+          <div class="hud-time"><span class="hud-label">Time</span><span id="time">60</span></div>
+          <div class="hud-score"><span class="hud-label">Your score</span><span id="score">000</span><span class="goal" id="goal"></span></div>
+        </div>
+        <p class="toast" id="toast"></p>
+        <div class="pad" id="pad" aria-label="Move controls">
+          <button data-dir="NW" aria-label="Up left">↖</button><button data-dir="NE" aria-label="Up right">↗</button>
+          <button data-dir="W" aria-label="Left">←</button><button data-dir="E" aria-label="Right">→</button>
+          <button data-dir="SW" aria-label="Down left">↙</button><button data-dir="SE" aria-label="Down right">↘</button>
+        </div>
+        <p class="help">Tap a tile next to the crab, or use Q W / A D / Z X. Eat <b class="g">beetles</b> and <b class="y">sunflies</b>. Golden bait with a dark ring is a <b>net</b>. Hit the <b class="y">goal</b> to open the next island.</p>
+      </section>
+
+      <!-- Results -->
+      <section id="results" class="layer" hidden>
+        <p class="eyebrow" id="result-reason"></p>
+        <h2 class="result-score"><span id="result-score">0</span><small>points</small></h2>
+        <p class="result-stars" id="result-stars" aria-label="Stars"></p>
+        <p id="result-best"></p>
+        <p class="result-unlock" id="result-unlock" hidden></p>
+        <div class="row">
+          <button class="btn btn-primary" id="next-island" hidden>Next island ›</button>
+          <button class="btn" id="again">Hunt again</button>
+          <button class="btn" id="islands">Islands</button>
+        </div>
+      </section>
+
+      <button class="corner" id="skip">Skip intro</button>
+      <button class="corner left" id="mute" aria-pressed="true">Sound: on</button>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

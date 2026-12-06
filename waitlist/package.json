@@ -1,0 +1,22 @@
+{
+  "name": "crabb-waitlist",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "cf:dev": "npm run build && wrangler dev",
+    "cf:deploy": "npm run build && wrangler deploy",
+    "db:init": "wrangler d1 execute crabb-waitlist --remote --file=worker/schema.sql",
+    "db:init:local": "wrangler d1 execute crabb-waitlist --local --file=worker/schema.sql"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "vite": "6.3.5",
+    "wrangler": "4.40.0"
+  }
+}
